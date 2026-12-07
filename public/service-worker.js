@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mathviz-learning-v2.25-desktop-frame';
+const CACHE_NAME = 'mathviz-learning-v2.26-meaning-review';
 const OFFLINE_URL = '/offline.html';
 const APP_SHELL = [
   "/",

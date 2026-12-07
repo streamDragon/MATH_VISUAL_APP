@@ -69,6 +69,8 @@ test("answers require exact values by default and allow authored approximation t
     [0.5, "1/2"],
     [1.5, "1,5"],
     [-2, "−2"],
+    [-2, "(−2)"],
+    [2, "(+2)"],
   ])
     assert.equal(core.checkAnswer(want, input, 0.01), true);
   for (const v of ["", " ", "1/0", "1+1", "Infinity", "0x10"])

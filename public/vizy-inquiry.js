@@ -110,6 +110,19 @@
    row.append(h('span','',label),h('strong','',value));box.append(row);
   }
   target.append(box);
+  const takeaway=h('section','iq-conclusion');takeaway.append(h('h3','','מה למדנו, ומה לא נובע מכאן?'));
+  if(kind==='graph'){
+   takeaway.append(h('p','','נתון: הפונקציה עולה ממש בכל תחומה.'));
+   takeaway.append(h('p','','חייב להיות: אם a < b בתחום, אז f(a) < f(b).'));
+   takeaway.append(h('p','','תלוי: האם ערכי הפונקציה חיוביים או שליליים. אפשר לבנות דוגמאות לשני המצבים.'));
+   takeaway.append(h('p','','לא יכול להיות: שערך בנקודה המאוחרת קטן מערך בנקודה המוקדמת.'));
+   takeaway.append(h('p','','בחיים: טמפרטורה יכולה לעלות מ־8− ל־3− ועדיין להיות מתחת לאפס. שתי מדידות לבדן אינן מוכיחות עלייה בכל הזמן שביניהן.'));
+  }else{
+   takeaway.append(h('p','','נתון: ביטוי מהצורה A² − B². אפשר לפרק אותו ל־(A−B)(A+B).'));
+   takeaway.append(h('p','','לא נובע מכאן: שכל סכום של ריבועים מתפרק באותה דרך, או שבדיקה בערך אחד מוכיחה זהות לכל הערכים.'));
+   takeaway.append(h('p','','בשביל מה? בחירת ייצוג שקול יכולה לחשוף מבנה ולחסוך פעולות.'));
+  }
+  target.append(takeaway);
   if(kind==='graph'){
    const mapping={height:'גובה מעל הציר',direction:'כיוון השינוי כש־x גדל',
     appearance:'רושם מהצורה',unsure:'לא הייתי בטוח/ה'};

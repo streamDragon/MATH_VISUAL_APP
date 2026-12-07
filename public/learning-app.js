@@ -523,6 +523,18 @@
     lesson();
     window.scrollTo(0, 0);
   }
+  const purposes = {
+    linear:["קצב שינוי קבוע מאפשר לחזות ערך, למשל מחיר לפי כמות.","A constant rate lets us predict a value, such as cost by quantity."],
+    quadratic:["איך מוצאים את המקום שבו ערך מגיע למינימום או למקסימום?","How can we find where a value reaches its minimum or maximum?"],
+    intersection:["מתי שתי שיטות תשלום או שתי תחזיות נותנות אותה תוצאה?","When do two pricing plans or predictions agree?"],
+    triangle:["איך מחשבים קיצור דרך בלי למדוד אותו ישירות?","How can we calculate a shortcut without measuring it directly?"],
+    probability:["כאשר האפשרויות שוות בסיכוייהן, מה אפשר לדעת על הסיכוי לאירוע?","When outcomes are equally likely, what can we know about an event?"],
+    derivative:["איך מתארים מהירות או קצב שינוי ברגע מסוים, ולא רק בממוצע?","How can we describe a rate at one instant rather than an average?"]
+  };
+  function answerFeedback(expected, raw, tolerance) {
+    if (expected!==0 && C.checkAnswer(-expected, raw, tolerance)) return lang==="he"?"גודל המספר מתאים, אבל הסימן הפוך. בדקו את המיקום ביחס לאפס. אפשר לכתוב מספר שלילי בסוגריים.":"The magnitude matches, but the sign is reversed. Check the value relative to zero. You can write a negative number in parentheses.";
+    return t("wrong");
+  }
   function lesson() {
     const a = current,
       l = localized(a);
@@ -534,7 +546,7 @@
       shareActivity(a.id);
     const root = document.getElementById("lesson-content");
     if (stage === 0) {
-      root.innerHTML = `<div class="transfer panel"><span class="pill">01 · ${esc(t("prediction"))}</span><h2 id="prediction-question">${esc(l.prediction.question)}</h2><p>${esc(t("predictIntro"))}</p><div class="options">${l.prediction.options.map((s, i) => `<button class="option ${choice === i ? "selected" : ""}" data-choice="${i}" aria-pressed="${choice === i}">${esc(s)}</button>`).join("")}</div><div class="feedback" id="prediction-feedback" role="status"></div><button class="primary" id="show-model" ${choice === null ? "disabled" : ""}>${esc(t("checkPicture"))}</button></div>`;
+      root.innerHTML = `<div class="transfer panel"><span class="pill">01 · ${esc(t("prediction"))}</span><p class="bank-purpose">${esc(purposes[a.kind]?.[lang === "he" ? 0 : 1] || "")}</p><h2 id="prediction-question">${esc(l.prediction.question)}</h2><p class="bank-given">${visibleStem(a,a.params)}</p><p>${esc(t("predictIntro"))}</p><div class="options">${l.prediction.options.map((s, i) => `<button class="option ${choice === i ? "selected" : ""}" data-choice="${i}" aria-pressed="${choice === i}">${esc(s)}</button>`).join("")}</div><div class="feedback" id="prediction-feedback" role="status"></div><button class="primary" id="show-model" ${choice === null ? "disabled" : ""}>${esc(t("checkPicture"))}</button></div>`;
       root.querySelectorAll("[data-choice]").forEach(
         (b) =>
           (b.onclick = () => {
@@ -557,7 +569,8 @@
     }
     if (stage === 1) {
       root.innerHTML = `<div class="lesson-layout"><section class="question-brief panel"><span class="pill">02 · ${esc(t("explore"))}</span><p id="question-stem">${visibleStem(a, a.params)}</p></section><section class="panel"><div class="formula">${esc(l.rule)}</div><details class="mediation-guide"><summary>${esc(t("explanation"))}</summary><ol class="mediation">${l.mediation.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details><div class="hint-row"><button class="ghost" id="hint">${esc(t("hint"))}</button><button class="ghost" id="reset-model">${esc(t("restore"))}</button></div><div id="hint-text" class="hint"></div><form id="answer-form"><label for="answer" class="sr-only">${esc(t("answer"))}</label><div class="answer-row"><input id="answer" inputmode="decimal" autocomplete="off" placeholder="${esc(t("answer"))}"><button class="primary" type="submit">${esc(t("check"))}</button></div></form><div class="feedback" id="answer-feedback" role="status"></div><button class="primary" id="start-transfer" hidden>${esc(t("transfer"))}</button></section><div id="visual" class="model-panel"></div></div>`;
-      const render = () =>
+      const restoreButton=document.getElementById("reset-model");
+      const render = () => {
         V.renderVisual(
           document.getElementById("visual"),
           a,
@@ -565,6 +578,8 @@
           () => {},
           lang,
         );
+        document.querySelector("#visual .model-controls")?.append(restoreButton);
+      };
       render();
       document.getElementById("hint").onclick = () => {
         document.getElementById("hint-text").textContent = l.meaning;
@@ -579,7 +594,7 @@
             a.answerTolerance ?? 1e-9,
           ),
           f = document.getElementById("answer-feedback");
-        f.textContent = good ? t("correct") : t("wrong");
+        f.textContent = good ? t("correct") : answerFeedback(a.answer, document.getElementById("answer").value, a.answerTolerance ?? 1e-9);
         f.className = "feedback " + (good ? "success" : "error");
         document.getElementById("start-transfer").hidden = !good;
         if (good) firstAnswer = a.answer;
@@ -617,7 +632,7 @@
           )
         ) {
           const f = document.getElementById("transfer-feedback");
-          f.textContent = t("wrong");
+          f.textContent = answerFeedback(a.transfer.answer, document.getElementById("transfer-answer").value, a.transfer.answerTolerance ?? a.answerTolerance ?? 1e-9);
           f.className = "feedback error";
           return A.playEffect("wrong");
         }

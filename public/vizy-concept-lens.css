@@ -76,3 +76,14 @@ body.vizy-concept-lens-active{background:#112039;color:#eaf4ff}
 .cl-host{display:block}
 .cl-choices{margin-top:8px}
 .cl-host .cl-facts:empty,.cl-host .cl-feedback:empty,.cl-host .cl-actions:empty{display:none}
+
+/* Interaction affordances: show all possible evidence regions, never just the answer. */
+.cl-hotspot:not(.cl-hotspot-active){pointer-events:none}
+.cl-hotspot-active:not(.cl-drag-hit){fill:#207cb41b;stroke:#207cb4;stroke-width:2;stroke-dasharray:4 3}
+.cl-hotspot-active.cl-hotspot-marked{fill:#008b6c33;stroke:#008b6c;stroke-width:3;stroke-dasharray:none}
+.cl-hotspot-active.cl-drag-hit{fill:#f19f1933;stroke:#a66b12;stroke-width:2;stroke-dasharray:4 3}
+.cl-evidence-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cl-evidence-option{min-height:44px;background:#eaf3f9;color:#193a51;border:2px solid #a5cad8;border-radius:12px;padding:8px;font-size:.9rem}
+.cl-evidence-option[aria-pressed=true]{background:#dcfa8a;border-color:#718f36}
+.cl-figure svg{touch-action:pan-y}
+.cl-entry-preview .cl-hotspot{display:none}

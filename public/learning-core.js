@@ -73,10 +73,11 @@
     throw new Error("סוג המחשה לא מוכר");
   }
   function parseNumber(raw) {
-    const s = String(raw ?? "")
+    let s = String(raw ?? "")
       .trim()
       .replace(/[−–]/g, "-")
       .replace(",", ".");
+    if (/^\(\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)\s*\)$/.test(s)) s=s.slice(1,-1).trim();
     const part = "[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)";
     if (new RegExp("^" + part + "$").test(s)) return Number(s);
     if (new RegExp("^" + part + "\\s*/\\s*" + part + "$").test(s)) {

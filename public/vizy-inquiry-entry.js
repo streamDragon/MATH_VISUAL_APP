@@ -145,7 +145,9 @@
     const home=h('a','iq-entry-home','חזרה לבית');
     home.href='learn.html';choices.append(home);
    }
-   panel.append(top,heading,content,choices);
+   panel.append(top);
+   if(decision)panel.append(h('p','iq-meaning-context',kind==='graph'?'בחיים אנחנו עוקבים אחרי שינוי: למשל מדידות חום, כסף או גובה. איך קוראים את השינוי מתוך גרף?':'אפשר לכתוב ביטוי ארוך בכמה דרכים. האם נוכל לזהות מבנה שיחסוך עבודה?'));
+   panel.append(heading,content,choices);
    backdrop.append(panel);
    backdrop.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!decision){

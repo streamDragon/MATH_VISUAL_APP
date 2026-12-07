@@ -95,7 +95,7 @@
   const rect=document.createElementNS(svgNS,'rect');rect.setAttribute('x','24');rect.setAttribute('y','14');rect.setAttribute('width','312');rect.setAttribute('height','242');clip.append(rect);
   const defs=document.createElementNS(svgNS,'defs');defs.append(clip);svg.append(defs);
   const lines=document.createElementNS(svgNS,'g');lines.setAttribute('clip-path','url(#iqGraphClip)');
-  let a,b,pointNode;
+  let a,b,pointNode,labA,labB;
   const mk=(color)=>{
    const path=document.createElementNS(svgNS,'path');
    path.setAttribute('fill','none');path.setAttribute('stroke',color);
@@ -109,21 +109,21 @@
    label.setAttribute('fill','#62418d');label.setAttribute('font-size','14');label.textContent='C';svg.append(label);
   }else{
    a=mk('#168d7a');b=mk('#cd8146');
-   const labA=document.createElementNS(svgNS,'text');
+   labA=document.createElementNS(svgNS,'text');
    labA.setAttribute('x','45');labA.setAttribute('y','236');
    labA.setAttribute('fill','#107865');labA.setAttribute('font-size','16');labA.setAttribute('font-weight','800');labA.textContent='A';
    svg.append(labA);
-   const labB=document.createElementNS(svgNS,'text');
+   labB=document.createElementNS(svgNS,'text');
    labB.setAttribute('x','45');labB.setAttribute('y','56');
    labB.setAttribute('fill','#a6622d');labB.setAttribute('font-size','16');labB.setAttribute('font-weight','800');labB.textContent='B';svg.append(labB);
-   if(build||evidence){a.setAttribute('opacity',build?'0.15':'1');b.setAttribute('opacity',evidence?'0.15':'1');}
+   if(build||evidence){a.setAttribute('opacity',build?'0.15':'1');b.setAttribute('opacity',evidence?'0.15':'1');labA.setAttribute('opacity',build?'0':'1');labB.setAttribute('opacity',evidence?'0':'1');}
    if(point){
     pointNode=document.createElementNS(svgNS,'circle');pointNode.setAttribute('r','7');
     pointNode.setAttribute('fill','#1d6bc1');pointNode.setAttribute('stroke','white');pointNode.setAttribute('stroke-width','2');
     lines.append(pointNode);
    }
   }
-  svg.append(lines);host.append(svg);
+  svg.append(lines);if(labA)svg.append(labA);if(labB)svg.append(labB);host.append(svg);
   const note=e('p','iq-stage-note','');
   host.append(note);
   function redraw(){
@@ -131,17 +131,19 @@
    if(a)a.setAttribute('d',graphPath(x=>fA(x,evidence?Number(d.evidenceOffset||0):0)));
    if(b)b.setAttribute('d',graphPath(x=>fB(x,build?Number(d.buildOffset||0):Number(d.offsetB||0),
      build?Boolean(d.buildReflected):Boolean(d.reflectedB))));
+   if(labA){labA.setAttribute('x',String(xpx(-2.55)));labA.setAttribute('y',String(Math.max(26,Math.min(250,ypx(fA(-2.55,evidence?Number(d.evidenceOffset||0):0))+18))));}
+   if(labB){labB.setAttribute('x',String(xpx(2.4)));labB.setAttribute('y',String(Math.max(26,Math.min(250,ypx(fB(2.4,build?Number(d.buildOffset||0):Number(d.offsetB||0),build?Boolean(d.buildReflected):Boolean(d.reflectedB)))-9))));}
    if(pointNode){
     const x=Number(d.pointX??-2);
     pointNode.setAttribute('cx',String(xpx(x)));pointNode.setAttribute('cy',String(ypx(fA(x))));
-    note.textContent='x = '+x.toFixed(1)+'  |  fₐ(x) = '+fA(x).toFixed(2)+' (עדיין שלילי)';
+    note.textContent=(p==='point-act'?'גררו את הנקודה הכחולה ימינה או השתמשו במחוון. ':'')+'x = '+x.toFixed(1)+'  |  fₐ(x) = '+fA(x).toFixed(2)+' (עדיין שלילי)';
    }else if(evidence){
     note.textContent='A נשארת עולה. הזזה אנכית משנה את הסימן, לא את הכיוון.';
    }else if(build){
     note.textContent='B: '+(d.buildReflected?'הכיוון הוחלף · ':'הכיוון המקורי · ')+(Number(d.buildOffset||0)<=-1?'מתחת לציר בכל הישר':'עוד לא מתחת לציר בכל הישר');
    }else if(moveShift||reflect){
-    note.textContent='גרף B זז בלי לשנות את צורתו. האם הכיוון השתנה?';
-   }else note.textContent='הנקודות והצירים נשארים במקומם. בחרו לפי מה שאתם רואים.';
+    note.textContent=moveShift?'הזיזו את המחוון שמתחת לגרף כדי לשנות את גובה B.':'לחצו על כפתור השיקוף שמתחת לגרף כדי לשנות את כיוון B.';
+   }else note.textContent='בשלב הזה מתבוננים בלבד. בחרו תשובה בכפתורים שמתחת לציור.';
   }
   redraw();
   if(moveShift||build||evidence||p==='point-act'){
@@ -151,16 +153,27 @@
    range.type='range';range.min=point?'-2':evidence?'0':'-1.3';
    range.max=point?'2':evidence?'1.3':'0.3';range.step=point?'0.5':'0.1';
    range.value=point?String(d.pointX??-2):evidence?String(d.evidenceOffset??0):build?String(d.buildOffset??0):String(d.offsetB??0);
-   range.id='iqGraphSlider';sliderLabel.htmlFor=range.id;
+   range.id='iqGraphSlider';range.dir='ltr';sliderLabel.htmlFor=range.id;
+   const value=e('output','iq-slider-value',Number(range.value).toFixed(1));value.htmlFor=range.id;
+   function updateValue(){value.textContent=(point?'x = ':'הזזה = ')+Number(range.value).toFixed(1);range.setAttribute('aria-valuetext',value.textContent);}
+   updateValue();
    range.setAttribute('aria-label',sliderLabel.textContent);
    range.oninput=()=>{
     if(point)d.pointX=Number(range.value);
     else if(evidence)d.evidenceOffset=Number(range.value);
     else if(build)d.buildOffset=Number(range.value);
     else d.offsetB=Number(range.value);
-    ctx.save();redraw();
+    updateValue();ctx.save();redraw();
    };
-   controls.append(sliderLabel,range);
+   controls.append(sliderLabel,range,value);
+   if(p==='point-act'&&pointNode){
+    pointNode.classList.add('iq-drag-point');pointNode.setAttribute('r','10');
+    svg.classList.add('iq-drag-graph');let pointer=null;
+    function drag(ev){const matrix=svg.getScreenCTM();if(!matrix)return;const q=svg.createSVGPoint();q.x=ev.clientX;q.y=ev.clientY;const local=q.matrixTransform(matrix.inverse());range.value=String(Math.max(-2,Math.min(2,Math.round((local.x-180)/47*2)/2)));range.oninput();}
+    pointNode.addEventListener('pointerdown',ev=>{pointer=ev.pointerId;svg.setPointerCapture(ev.pointerId);drag(ev);});
+    svg.addEventListener('pointermove',ev=>{if(pointer===ev.pointerId)drag(ev);});
+    const stop=()=>{pointer=null;};svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);
+   }
    if(build){
     const ref=e('button','iq-control-button',d.buildReflected?'↩ שיקוף פועל':'↔ שקפו ביחס לציר y');
     ref.type='button';ref.id='iqReflect';ref.onclick=()=>{
@@ -190,7 +203,7 @@
   }else if(reflect){
    const flip=e('button','iq-control-button iq-reflect',d.reflectedB?'השיקוף בוצע ✓':'↔ שקפו את B ביחס לציר y');
    flip.id='iqReflect';flip.disabled=Boolean(d.reflectedB);
-   flip.onclick=()=>{d.reflectedB=true;ctx.save();redraw();ctx.complete('שיקוף','השיקוף שינה את כיוון B בלי להפוך אותה לחיובית.', 'כיוון התנועה התהפך. הגובה מתחת לציר נשאר.');};
+   flip.onclick=()=>{d.reflectedB=true;ctx.save();redraw();ctx.complete('שיקוף','שיקוף ביחס לציר y משנה את כיוון B, אך אינו משנה את ערכי ה־y שהיא מקבלת.', 'כיוון התנועה התהפך. כל הערכים של B נשארו מתחת לציר.');};
    host.append(flip);
   }
  }

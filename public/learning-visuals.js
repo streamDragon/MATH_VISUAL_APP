@@ -113,8 +113,8 @@
         "title",
         {},
         lang === "he"
-          ? "השתמשו בסליידר או גררו על הציור"
-          : "Use the slider or drag the diagram",
+          ? "המחשה של הנתונים המתמטיים"
+          : "Visual model of the mathematical values",
       ),
     );
     if (kind === "triangle") {
@@ -279,16 +279,23 @@
       probability: ["red", 0, 12, 1],
       derivative: ["x", -4, 4, 0.5],
     }[a.kind];
-    const [key, min, max, step] = cfg;
+    if(!cfg){container.textContent=lang==="he"?"אין המחשה זמינה לשאלה הזאת.":"No visual is available for this question.";return;}
+    const [key, rawMin, rawMax, step] = cfg;
+    const min=a.kind==="probability"&&p.blue===0?Math.max(1,rawMin):Math.min(rawMin,p[key]);
+    const max=Math.max(rawMax,p[key]),original=p[key];
+    const draggable=["linear","quadratic","derivative"].includes(a.kind);
+    const labels={linear:["מיקום הנקודה על הישר","Point on the line"],quadratic:["מיקום קודקוד הפרבולה","Vertex position"],intersection:["גובה ההתחלה של הישר השני","Second line intercept"],triangle:["אורך הניצב האנכי","Vertical leg length"],probability:["מספר הכדורים הוורודים","Number of pink balls"],derivative:["מיקום נקודת המשיק","Tangent point position"]};
     container.replaceChildren();
     const svg = draw(a.kind, p, "model-svg", lang);
+    function markPoint(){if(draggable){const dot=svg.querySelector("circle:last-of-type");if(dot){dot.setAttribute("data-model-drag","true");dot.setAttribute("stroke","#fff");dot.setAttribute("stroke-width","2");dot.setAttribute("r","10");}}}
+    markPoint();svg.style.touchAction=draggable?"none":"pan-y";
     container.append(svg);
     const controls = document.createElement("div");
     controls.className = "model-controls";
     const label = document.createElement("label");
     label.htmlFor = "model-range";
     const name = document.createElement("span");
-    name.textContent = (lang === "he" ? "חוקרים עם " : "Explore with ") + key;
+    name.textContent = labels[a.kind][lang==="he"?0:1];
     const value = document.createElement("b");
     value.className = "math";
     value.textContent = p[key];
@@ -302,41 +309,30 @@
       step: String(step),
       value: String(p[key]),
     });
-    controls.append(label, slider);
-    container.append(controls);
+    slider.dir="ltr";
+    const status=document.createElement("p");status.className="model-status";status.setAttribute("role","status");
+    function updateStatus(){const changed=p[key]!==original;status.textContent=lang==="he"?(changed?"מצב חקירה: הנתון השתנה. התשובה מתייחסת לנתוני השאלה המקוריים.":"נתוני השאלה המקוריים"):(changed?"Exploration: the value changed. Answer using the original values.":"Original question values");status.classList.toggle("is-changed",changed);}
+    controls.append(label,slider,status);container.append(controls);updateStatus();
     const change = (v) => {
       p[key] = v;
       const next = draw(a.kind, p, "model-svg", lang);
-      svg.replaceChildren(...Array.from(next.childNodes));
-      value.textContent = v;
+      svg.replaceChildren(...Array.from(next.childNodes));markPoint();
+      value.textContent = v;updateStatus();
       slider.value = String(v);
       onChange?.(p);
     };
     slider.addEventListener("input", () => change(Number(slider.value)));
-    function bind(s) {
-      s.addEventListener("pointerdown", (e) => {
-        s.setPointerCapture(e.pointerId);
-        drag(e, s);
-      });
-      s.addEventListener("pointermove", (e) => {
-        if (s.hasPointerCapture(e.pointerId)) drag(e, s);
-      });
+    if(draggable){
+      svg.addEventListener("pointerdown",e=>{if(!e.target.closest("[data-model-drag]"))return;svg.setPointerCapture(e.pointerId);drag(e);});
+      svg.addEventListener("pointermove",e=>{if(svg.hasPointerCapture(e.pointerId))drag(e);});
     }
-    function drag(e, s) {
-      const r = s.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width;
-      change(
-        Math.round((min + (max - min) * Math.max(0, Math.min(1, x))) / step) *
-          step,
-      );
-    }
-    bind(svg);
+    function drag(e){const matrix=svg.getScreenCTM();if(!matrix)return;const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const x=(q.matrixTransform(matrix.inverse()).x-210)/20;change(Math.max(min,Math.min(max,Math.round(x/step)*step)));}
     const cap = document.createElement("div");
     cap.className = "model-caption";
     cap.textContent =
       lang === "he"
-        ? "שנו, התבוננו, ואז חזרו לנתוני השאלה."
-        : "Explore a change, then return to the question values.";
+        ? (draggable?"גררו את הנקודה המסומנת או הזיזו את המחוון.":"הזיזו את המחוון כדי לשנות את הציור.")
+        : (draggable?"Drag the marked point or move the slider.":"Move the slider to change the picture.");
     container.append(cap);
   }
   function avatar(type = "orbit", color = colors.purple) {

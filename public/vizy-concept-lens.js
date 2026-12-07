@@ -67,6 +67,7 @@ function mount(container){
  let drawn=false,dragging=false,svg=null,trail=null,stage=null,options=null,footer=null,live=null;
  const data=()=>register[scene],s=()=>current[scene],claim=id=>data().claims.find(c=>c.id===id);
  const count=()=>Object.keys(s().discovered).length;
+ const evidenceNames={right:'הזווית ליד D',bd:'הקטע BD',dc:'הקטע DC','angle-left':'הזווית משמאל ל־AD','angle-right':'הזווית מימין ל־AD',run:'השינוי האופקי (Δx)',rise:'השינוי האנכי (Δy)',function:'גובה הנקודה על f',derivative:'גובה הנקודה על f′',drag:'ידית גרירה'};
  const feedback=(msg)=>{s().feedback=msg;if(live)live.textContent=msg;};
  const store=()=>{try{localStorage.setItem('vizy_concept_lens_v1',JSON.stringify({scene,current}));}catch{}};
  function switchScene(id){scene=id;s().pending=null;overlay=true;render();window.scrollTo(0,0);}
@@ -82,7 +83,8 @@ function mount(container){
   if(o.pending)return;
   if(!c.holds(o)){feedback(c.whyNot(o));return;}
   if(o.discovered[id]){feedback(c.why(o));return;}
-  o.pending={id,hits:[],misses:0};feedback('סמנו בציור מה מצדיק את זה');render();
+  o.pending={id,hits:[],misses:0};
+  feedback('סמנו בציור מה מצדיק את זה. לחצו על האזורים המסומנים או על הכפתורים שמתחת לציור.');render();
  }
  function tapEvidence(id){
   const o=s(),p=o.pending;if(!p)return;
@@ -94,14 +96,14 @@ function mount(container){
   if(!p.hits.includes(id))p.hits.push(id);
   if(p.hits.length===c.evidence.length){addDiscovery(c,false);return;}
   feedback('נמצאה ראיה אחת. צריך לסמן גם את השנייה.');
-  drawPicture();
+  drawPicture();renderActions();
   const next=c.evidence.find(key=>!p.hits.includes(key));
   if(next)requestAnimationFrame(()=>svg?.querySelector('[data-evidence="'+next+'"]')?.focus({preventScroll:true}));
  }
  function lens(id){
   if(s().lens===id)return;s().lens=id;drawPicture();drawn=true;
   const panel=host.querySelector('.cl-figure');panel?.classList.remove('cl-turn');void panel?.offsetWidth;panel?.classList.add('cl-turn');
-  renderLenses();renderChoices();
+  renderLenses();renderChoices();renderActions();
  }
  function renderLenses(){
   const target=host.querySelector('#clLenses');if(!target)return;target.replaceChildren(...data().lenses.map(([id,text])=>{
@@ -118,11 +120,13 @@ function mount(container){
   const line=(x1,y1,x2,y2,cl='cl-stroke')=>e('line',{x1,y1,x2,y2,class:cl});
   const circle=(x,y,r,cl='cl-dot')=>e('circle',{cx:x,cy:y,r,class:cl});
   const txt=(x,y,t,cl='cl-label')=>e('text',{x,y,class:cl,'text-anchor':'middle'},t);
-  const hit=(id,x,y,r=24)=>{const c=e('circle',{cx:x,cy:y,r,fill:'transparent',class:'cl-hotspot',role:'button',tabindex:0,'aria-label':'סימון ראיה '+id,'data-evidence':id});
-   c.addEventListener('click',()=>tapEvidence(id));c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tapEvidence(id);}});return c;};
+  const hit=(id,x,y,r=24)=>{const enabled=Boolean(s().pending)||id==='drag';const selected=s().pending?.hits.includes(id);const c=e('circle',{cx:x,cy:y,r,fill:'transparent',class:'cl-hotspot'+(enabled?' cl-hotspot-active':'')+(selected?' cl-hotspot-marked':''),role:id==='drag'?'presentation':'button',tabindex:enabled&&id!=='drag'?0:-1,'aria-label':evidenceNames[id]||id,'aria-hidden':String(!enabled),'data-evidence':id});
+   if(id!=='drag'){c.setAttribute('aria-pressed',String(Boolean(selected)));c.addEventListener('click',()=>tapEvidence(id));c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tapEvidence(id);}});}
+   return c;};
   const isHit=id=>s().pending?.hits.includes(id);
   data().draw({e,line,circle,txt,hit,isHit});
-  if(s().pending){const p=s().pending;svg.setAttribute('aria-label','סמנו בציור את הראיות הנדרשות');}
+  svg.setAttribute('role',s().pending||s().phase==='manipulate'?'group':'img');
+  if(s().pending){svg.setAttribute('aria-label','סמנו בציור את הראיות הנדרשות');}
  }
  const esc=str=>String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
@@ -142,7 +146,7 @@ function mount(container){
     if(isHit('angle-left'))e('path',{d:'M'+(a-23)+' '+(ay+18)+' Q'+(a-13)+' '+(ay+22)+' '+(a-8)+' '+(ay+29),class:'cl-proof'});
     if(isHit('angle-right'))e('path',{d:'M'+(a+8)+' '+(ay+29)+' Q'+(a+13)+' '+(ay+22)+' '+(a+23)+' '+(ay+18),class:'cl-proof'});
    }
-   hit('right',footX+8,footY-8,22);hit('bd',(X(-5)+footX)/2,footY,25);hit('dc',(X(5)+footX)/2,footY,25);
+   hit('right',footX+8,footY-8,18);hit('bd',(X(-5)+footX)/2,footY,23);hit('dc',(X(5)+footX)/2,footY,23);
    hit('angle-left',X(g.A.x)-17,Y(g.A.y)+26,19);hit('angle-right',X(g.A.x)+17,Y(g.A.y)+26,19);
    if(o.phase==='manipulate'){const drag=hit('drag',X(g.A.x),Y(g.A.y),23);drag.setAttribute('aria-label','גררו את הקודקוד A');drag.classList.add('cl-drag-hit');}
 
@@ -168,7 +172,8 @@ function mount(container){
     if(isHit('rise'))line(X(end),Y(yStart),X(end),Y(yEnd),'cl-proof');
     hit('run',(X(start)+X(end))/2,Y(yStart),21);hit('rise',X(end), (Y(yStart)+Y(yEnd))/2,22);
     if(near(m,0))hit('rise',X(end),Y(yStart)-12,24);
-    hit('function',(X(o.a)+X(0))/2,(Y(v)+Y(0))/2,20);
+    if(isHit('function'))line(px,Y(0),px,py,'cl-proof');
+    hit('function',px,(Y(v)+Y(0))/2,20);
    }else{
     if(isHit('derivative'))line(px,Y(0),px,py,'cl-proof');
     hit('derivative',px,(Y(0)+py)/2,24);
@@ -249,13 +254,19 @@ function mount(container){
   slider.max=scene==='triangle'?'3.5':'2.3';slider.step=scene==='triangle'?'.05':'.01';slider.value=String(scene==='triangle'?o.x:o.a);
   slider.setAttribute('aria-label',scene==='triangle'?'מיקום A':'מיקום x');slider.addEventListener('input',()=>changeInput(Number(slider.value)));
   slider.addEventListener('change',()=>{render();});wrap.append(slider);
-  wrap.append(h('output','cl-value',''));const done=btn('בדקתי · מה נשאר נכון?',()=>{if(!o.dragged){feedback('נסו להזיז את הנקודה ולבדוק.');return;}o.phase='reflect';feedback('מה הצדיק כל שם? בחרו את הראיה.');render();},'cl-primary');
+  const liveValue=h('output','cl-value','');liveValue.id='clValue';wrap.append(liveValue);const done=btn('בדקתי · מה נשאר נכון?',()=>{if(!o.dragged){feedback('נסו להזיז את הנקודה ולבדוק.');return;}o.phase='reflect';feedback('מה הצדיק כל שם? בחרו את הראיה.');render();},'cl-primary');
   wrap.append(done);return wrap;
  }
  function renderActions(){
   const wrap=host.querySelector('#clActions');wrap.replaceChildren();
   const o=s();
   if(o.pending){
+   const candidateIds=scene==='triangle'?['right','bd','dc','angle-left','angle-right']:o.lens==='f'?['run','rise','function']:['derivative'];
+   wrap.append(h('p','cl-instruction','אפשר לסמן את הראיה גם כאן:'));
+   const alternatives=h('div','cl-evidence-buttons');
+   for(const id of candidateIds){const selected=o.pending.hits.includes(id);const b=btn((selected?'✓ ':'')+evidenceNames[id],()=>tapEvidence(id),'cl-evidence-option');b.setAttribute('aria-pressed',String(selected));alternatives.append(b);}
+   wrap.append(alternatives);
+   if(scene==='function')wrap.append(h('p','cl-instruction','חסרה ראיה בציור? עברו בין גרף הפונקציה לגרף הנגזרת בעזרת כפתורי העדשות.'));
    wrap.append(btn('לבחירת תיאור אחר',()=>{o.pending=null;feedback('בחרו תיאור.');render();},'cl-secondary'));
   }else if(o.phase==='discover'||o.phase==='ready'){
    if(count()>=2){
@@ -302,7 +313,7 @@ function mount(container){
   }
  }
  function render(){
-  const o=s();host.replaceChildren();
+  const o=s();document.getElementById('clEntryOverlay')?.remove();host.replaceChildren();
   const head=h('div','cl-head');head.append(h('strong','', 'VIZY · עדשות על אותו דבר'),h('span','',scene==='triangle'?'1 / 2':'2 / 2'));host.append(head);
   const given=h('button','cl-given');
   if(scene==='triangle')given.textContent='הנתון: המשולש ABC והקטע AD';
@@ -342,7 +353,7 @@ function mount(container){
   curtain.append(card);document.body.append(curtain);
  }
  function renderReset(){
-  host.querySelector('#clResetDialog')?.remove();
+  document.getElementById('clResetDialog')?.remove();
   const curtain=h('div','cl-reset-overlay');curtain.id='clResetDialog';curtain.setAttribute('role','dialog');curtain.setAttribute('aria-modal','true');
   const card=h('div','cl-reset-card');card.append(h('h2','','להתחיל מחדש?'),h('p','','הפעילות תתחיל שוב. ההיסטוריה המקומית של שתי הסצנות תתאפס.'));
   card.append(btn('ביטול',()=>{resetOpen=false;curtain.remove();},'cl-secondary'),

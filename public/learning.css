@@ -498,6 +498,12 @@ select {
 .model-controls {
   padding: 15px 20px;
 }
+.model-panel [data-model-drag]{cursor:grab}
+.model-status{font-size:.88rem;line-height:1.45;margin:8px 0;color:var(--muted)}
+.model-status.is-changed{color:#f6d78d;font-weight:600}
+.model-controls #reset-model{width:100%;min-height:44px;margin-top:6px}
+.bank-purpose{line-height:1.45}
+.bank-given{border-inline-start:3px solid var(--lime);padding-inline-start:10px;line-height:1.45}
 .model-controls label {
   display: flex;
   justify-content: space-between;

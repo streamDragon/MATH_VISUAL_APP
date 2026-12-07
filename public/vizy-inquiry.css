@@ -324,3 +324,13 @@ body.iq-entry-visible{overflow:hidden!important}
  .iq-map-extras summary{min-height:38px;padding:5px}
  .iq-prompt{padding:12px 13px 13px;gap:8px}
 }
+
+.iq-slider-value{display:block;text-align:center;direction:ltr;font-weight:700;color:#31536b}
+.iq-drag-graph{touch-action:pan-y}
+.iq-drag-point{cursor:grab}
+.iq-drag-point:active{cursor:grabbing}
+.iq-meaning-context{margin:0 0 7px;font-size:clamp(.84rem,3.5vw,1rem);line-height:1.45;color:inherit}
+.iq-conclusion{display:grid;gap:6px;margin:12px 0;padding:12px;border:1px solid #a5cad8;border-radius:12px;background:#eaf3f9;color:#193a51}
+.iq-conclusion h3,.iq-conclusion p{margin:0;line-height:1.5}
+.iq-conclusion p{font-size:.9rem}
+

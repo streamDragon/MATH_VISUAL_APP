@@ -6,6 +6,10 @@ Companion documents in this folder:
 - `PHONE_REVIEW_2026-11-13.md`: what is wrong with the current app on a real phone, and the consolidation to do first.
 - `GENERAL_PARTICULAR_MAP.md`: the full design of the general–particular map used in activity 2.
 
+## Current revision (7 Dec 2026)
+
+Maintain one product on main, not parallel versions. Replace weak implementations in place; preserve working links, content and progress, then remove obsolete code after parity checks. The three representations (picture, words, algebra) have meaning at their centre. Introduce a genuine purpose, make controls and evidence targets visible, distinguish exploration from fixed question data, and conclude with what is necessary, contingent or impossible. Do not treat a sign error as proof of conceptual failure. Estimation, checking, transfer, and the limits of models matter even when calculators or AI do the arithmetic. These rules take precedence over older conflicting instructions.
+
 ## 0. Do this first: consolidate before adding
 
 See `PHONE_REVIEW_2026-11-13.md`. Do not add new modules until the app has one home with one next step, one navigation and one theme. The story corner, graph lab, skill lab, guided practice and challenge bank go into one "כלים ועוד" drawer.
