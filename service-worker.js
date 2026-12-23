@@ -1,150 +1,16 @@
-const CACHE_NAME = 'mathviz-learning-v2.2';
-const OFFLINE_URL = '/offline.html';
-const APP_SHELL = [
-  "/",
-  "/learn.html",
-  "/learning.css",
-  "/learning-app.js",
-  "/learning-core.js",
-  "/learning-service.js",
-  "/learning-visuals.js",
-  "/vizy-sound.js",
-  "/vizy-sound.css",
-  "/learning-bank.json",
-  "/learning-voices.json",
-  "/manifest.json",
-  "/offline.html",
-  "/privacy.html",
-  "/version.json",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-maskable-512.png",
-  "/icons/apple-touch-icon.png"
-];
-
-const CACHE_PREFIXES = ['mathviz-', 'math-functions-pwa-'];
-
-function isCacheableSameOriginRequest(request) {
-  const url = new URL(request.url);
-  if (request.method !== 'GET') return false;
-  if (request.headers.has('range')) return false;
-  if (url.origin !== self.location.origin) return false;
-  if (url.pathname.startsWith('/api/')) return false;
-  if (url.pathname.startsWith('/auth/')) return false;
-  return true;
-}
-
-function isStaticAssetRequest(request) {
-  if (request.mode === 'navigate') return false;
-  if (request.destination === 'audio' || request.destination === 'video') return false;
-  return true;
-}
-
-function shouldCacheResponse(response) {
-  return !!response && response.ok && response.type !== 'opaque';
-}
-
-async function addAppShell(cache) {
-  const settled = await Promise.allSettled(
-    APP_SHELL.map((asset) => cache.add(asset))
-  );
-  settled.forEach((result, index) => {
-    if (result.status === 'rejected') {
-      console.warn('[SW] Failed to precache:', APP_SHELL[index], result.reason);
-    }
-  });
-}
-
-async function networkFirst(request, event) {
-  const cache = await caches.open(CACHE_NAME);
-  try {
-    const preload = event ? await event.preloadResponse : null;
-    if (shouldCacheResponse(preload)) {
-      cache.put(request, preload.clone());
-      return preload;
-    }
-    const response = await fetch(request);
-    if (shouldCacheResponse(response)) {
-      cache.put(request, response.clone());
-    }
-    return response;
-  } catch (err) {
-    const cached = await caches.match(request, { ignoreSearch: true });
-    if (cached) return cached;
-    if (request.mode === 'navigate') {
-      return (await caches.match('/learn.html')) || (await caches.match(OFFLINE_URL)) || Response.error();
-    }
-    return Response.error();
-  }
-}
-
-async function staleWhileRevalidate(request) {
-  const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(request, { ignoreSearch: true });
-  const networkFetch = fetch(request)
-    .then((response) => {
-      if (shouldCacheResponse(response)) {
-        cache.put(request, response.clone());
-      }
-      return response;
-    })
-    .catch(() => null);
-
-  if (cached) {
-    return cached;
-  }
-
-  const response = await networkFetch;
-  return response || Response.error();
-}
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => addAppShell(cache))
-      .then(() => self.skipWaiting())
-  );
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(
-      keys
-        .filter((key) => key !== CACHE_NAME && CACHE_PREFIXES.some((prefix) => key.startsWith(prefix)))
-        .map((key) => caches.delete(key))
-    )).then(async () => {
-      if ('navigationPreload' in self.registration) {
-        await self.registration.navigationPreload.enable();
-      }
-      await self.clients.claim();
-    })
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (!isCacheableSameOriginRequest(request)) return;
-
-  if (/^\/problem-map(?:[-.]|$)/.test(new URL(request.url).pathname)) {
-    event.respondWith(networkFirst(request,event));
-    return;
-  }
-
-  if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, event));
-    return;
-  }
-
-  if (isStaticAssetRequest(request)) {
-    event.respondWith(staleWhileRevalidate(request));
-    return;
-  }
-
-  event.respondWith(networkFirst(request, event));
-});
-
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
+/* Offline copy of the learning app. Each build gets its own cache, so a phone
+ * never mixes files from two versions. */
+const CACHE = 'vizy-__BUILD_ID__';
+const PAGES = ['/learn.html', '/privacy.html', '/offline.html', '/manifest.json', '/version.json', '/capacitor.js', '/icons/icon-192.png',
+  '/vz/app.css', '/vz/katex/katex.min.css', '/vz/katex/katex.min.js', '/vz/base.js', '/vz/stage.js', '/vz/vizy.js', '/vz/photos.js', '/vz/grade9.js', '/vz/grade11.js', '/vz/tools.js', '/vz/lesson.js', '/vz/app.js',
+  '/vz/katex/fonts/KaTeX_Main-Regular.woff2', '/vz/katex/fonts/KaTeX_Math-Italic.woff2', '/vz/katex/fonts/KaTeX_Size1-Regular.woff2', '/vz/katex/fonts/KaTeX_Size2-Regular.woff2',
+  '/vz/fonts/karantina-hebrew-700-normal.woff2', '/vz/fonts/karantina-latin-700-normal.woff2', '/vz/fonts/assistant-hebrew-400-normal.woff2', '/vz/fonts/assistant-hebrew-700-normal.woff2', '/vz/fonts/assistant-latin-400-normal.woff2', '/vz/fonts/assistant-latin-700-normal.woff2', '/vz/fonts/playpen-sans-hebrew-hebrew-600-normal.woff2', '/vz/fonts/playpen-sans-hebrew-latin-600-normal.woff2'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(PAGES.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && /^(vizy-|mathviz-|math-functions-pwa-)/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || r.headers.has('range') || /\.(mp4|mp3)$/.test(u.pathname)) return;
+  const keep = async res => { if (res.ok) (await caches.open(CACHE)).put(r, res.clone()); return res; };
+  if (r.mode === 'navigate') e.respondWith(fetch(r).then(keep).catch(async () => (await caches.match(r, { ignoreSearch: true })) || (await caches.match('/learn.html'))));
+  else e.respondWith(caches.open(CACHE).then(c => c.match(r)).then(hit => hit || fetch(r).then(keep)));
 });

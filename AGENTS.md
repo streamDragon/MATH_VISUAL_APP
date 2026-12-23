@@ -1,5 +1,7 @@
 # AGENTS
 
+- **Current product (23 Dec 2026): `public/learn.html` + `public/vz/`. Read `README.md` first.** The older notes below about home, drawer, playtime clock and photo intake describe retired code; the teaching principles still apply.
+
 - **Single maintained product on main (7 Dec 2026).** Improve or replace the existing implementation in place. Do not create competing versions, duplicate homes, or permanent legacy copies. Git history is the rollback mechanism. Before retiring a route, migrate usable content, deep links and learner progress and verify equivalent behavior.
 - **Teaching revision:** Meaning is at the centre of picture, words and algebra. Begin with a purpose or mathematical question; show exactly what to touch; distinguish what follows, what depends on more information and what cannot follow; end with transfer and limits. Separate conceptual understanding from calculation; give local sign feedback. Update the agreed specification in place.
 

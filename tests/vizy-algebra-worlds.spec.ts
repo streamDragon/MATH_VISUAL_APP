@@ -2,8 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("the large grade 11 exercise keeps its domain and restores an inspected expression", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto("/learn.html#tools");
-  await page.locator('#vizy-tools-drawer a[href*="lesson=algebra-worlds"]').click();
+  await page.goto("/problem-map.html?lesson=algebra-worlds");
   const choose = (answer: string) => page.locator('[data-answer="' + answer + '"]').click();
   await choose("omit-divisor");
   await expect(page.locator(".aw-feedback")).not.toBeEmpty();
@@ -69,13 +68,9 @@ test("the exercise and the question are readable on the dark panels", async ({ p
   for (const [text, ground] of Object.values(pairs)) expect(contrast(text, ground)).toBeGreaterThanOrEqual(4.5);
 });
 
-test("play time sits in the lesson header, one home link, grade 11 label", async ({ page }) => {
+test("one home link, grade 11 label", async ({ page }) => {
   await page.goto("/problem-map.html?lesson=algebra-worlds");
-  await expect(page.locator(".aw-head-tools .vizy-playtime-chip")).toHaveCount(1);
-  await expect(page.locator(".vizy-playtime-floating")).toHaveCount(0);
   await page.locator('[data-answer="domain"]').click();
-  await expect(page.locator(".aw-head-tools .vizy-playtime-chip")).toHaveCount(1);
-  await expect(page.locator(".vizy-playtime-floating")).toHaveCount(0);
   await expect(page.locator("body > header a:visible", { hasText: "בית" })).toHaveCount(0);
   await expect(page.locator(".aw-kicker")).toHaveText("VIZY · כיתה י״א");
 });

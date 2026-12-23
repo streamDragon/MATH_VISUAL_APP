@@ -6,20 +6,22 @@
     "build": "npm run build:web",
     "build:web": "node ./scripts/build-web.mjs",
     "test:classroom": "node ./scripts/verify-classroom.cjs",
-    "test:mobile": "playwright test tests/mobile-smoke.spec.ts --project=mobile-iphone13",
-    "test:mobile:ui": "playwright test tests/mobile-smoke.spec.ts --project=mobile-iphone13 --ui",
+    "test:mobile": "playwright test tests/vizy-app.spec.ts --project=mobile-iphone13",
+    "test:mobile:ui": "playwright test tests/vizy-app.spec.ts --project=mobile-iphone13 --ui",
     "cap:sync": "node ./scripts/cap.mjs sync",
     "cap:open:android": "node ./scripts/cap.mjs open-android",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "playwright test",
-    "bank:build": "node scripts/create-learning-bank.mjs && node scripts/localize-learning-bank.mjs && node scripts/seed-learning-bank.mjs",
-    "test:import": "node scripts/run-python-tests.mjs"
+    "test:import": "node scripts/run-python-tests.mjs",
+    "build:app": "node scripts/pack-app.mjs"
   },
   "dependencies": {
-    "@capacitor-community/admob": "^8.0.0",
+    "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.1.0",
+    "@capacitor/app": "^8.1.3",
     "@capacitor/cli": "^8.1.0",
-    "@capacitor/core": "^8.1.0"
+    "@capacitor/core": "^8.1.0",
+    "katex": "^0.16.47"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",

@@ -30,6 +30,7 @@ function runNode(args) {
 const action = process.argv[2] || 'sync';
 
 runNode([buildScript]);
+runNode([path.join(rootDir, 'scripts', 'pack-app.mjs')]);
 runNode([capacitorBin, 'sync']);
 
 if (action === 'open-android') {

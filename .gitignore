@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-app/
 npm-debug.log*
 yarn-error.log*
 .DS_Store

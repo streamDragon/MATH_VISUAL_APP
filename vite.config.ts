@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { defineConfig } from 'vite';
 import type { ResolvedConfig } from 'vite';
@@ -78,6 +79,25 @@ export default defineConfig({
     }
   },
   plugins: [
+    {
+      // Local only: the same server function, with an in-memory store.
+      name: 'vizy-local-api',
+      configureServer(server) {
+        process.env.VIZY_MEMORY = '1';
+        process.env.VIZY_ADMIN_KEY ||= 'local-teacher';
+        const handler = createRequire(import.meta.url)('./api/vizy.js');
+        server.middlewares.use('/api/vizy', (req: any, res: any) => {
+          let raw = '';
+          req.on('data', (d: Buffer) => { raw += d; });
+          req.on('end', () => {
+            req.body = raw || '{}';
+            res.status = (n: number) => { res.statusCode = n; return res; };
+            res.json = (o: unknown) => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(o)); return res; };
+            handler(req, res);
+          });
+        });
+      }
+    },
     {
       name: 'inject-build-stamp',
       configResolved(config) {

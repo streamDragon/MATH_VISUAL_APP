@@ -40,35 +40,6 @@ test('relation sorting and transfer do not credit guesses',async({page})=>{
  await choose([0,1]);
  await expect(page.locator('#flowFinish')).toContainText('העברה חדשה');
 });
-test('grade nine meaning route is not derivatives and original map remains',async({page})=>{
- await page.goto('/learn.html');
- await page.locator('[data-home-grade="9"]').click();
- await page.locator('#student-start-ability').click();
- await expect(page).toHaveURL(/lesson=difference-squares/);
- await expect(page.locator('#iqQuestion')).toContainText('מבנה');
- await expect(page.locator('main>.summary')).toBeHidden();
- await expect(page.locator('[data-flow-lesson="parameter"]')).toHaveCount(0);
- await page.goto('/problem-map.html?lesson=parameter');
- await expect(page.locator('#flowPlot svg')).toBeVisible();
-});
-test('grade eleven homepage offers increase and slope meaning',async({page})=>{
- await page.goto('/learn.html');
- await page.locator('[data-home-grade="11"]').click();
- await expect(page.locator('#student-start-ability')).toHaveAttribute('href',/lesson=increasing/);
- await page.locator('#student-start-ability').click();
- await expect(page).toHaveURL(/lesson=increasing/);
- await expect(page.locator('#iqQuestion')).toContainText('איזו פונקציה עולה?');
-});
-test('photo form never claims receipt on local draft',async({page})=>{
- await page.goto('/learn.html#requests');
- await expect(page.locator('#request-image')).toHaveAttribute('type','file');
- await expect(page.locator('#request-camera')).toHaveAttribute('capture','environment');
- await page.locator('#request-text').fill('מה משמעות השאלה?');
- await page.locator('#save-draft').click();
- await expect(page.locator('#request-status')).toContainText('לא נשלחה');
- await expect(page.locator('body')).not.toContainText('24 שעות');
-});
-
 test('meaning routes load with no JavaScript exceptions',async({page})=>{
  const exceptions:string[]=[];
  page.on('pageerror',error=>exceptions.push(error.message));

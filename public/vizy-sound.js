@@ -161,7 +161,7 @@
     celebrate,
     voices: {}
   };
-  if (!isInquiry()) fetch("learning-voices.json").then(response => response.ok ? response.json() : {}).then(data => {
+  if (!isInquiry()) Promise.reject().then(response => response.ok ? response.json() : {}).then(data => {
     root.LearningAudio.voices = data.clips || {};
   }).catch(() => {});
 })(window);

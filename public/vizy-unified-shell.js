@@ -10,7 +10,7 @@
  function activePage(){
   if(isHome()&&location.hash==='#requests')return 'requests';
   if(isHome()&&location.hash==='#tools')return 'tools';
-  return isHome()?'home':'tools';
+  return 'home';
  }
  function renderNav(){
   document.body.classList.add('vizy-consolidated');
@@ -19,8 +19,8 @@
   if(!nav.isConnected)document.body.append(nav);
   const choices=[
    {id:'home',href:'/learn.html',name:'home',he:'בית',en:'Home'},
-   {id:'requests',href:'/learn.html#requests',name:'camera',he:'שאלה',en:'Question'},
-   {id:'tools',href:'/learn.html#tools',name:'tools',he:'כלים',en:'Tools'}
+   {id:'requests',href:'/learn.html#question',name:'camera',he:'שאלה מהספר',en:'Question'},
+   {id:'tools',href:'/learn.html#class',name:'user',he:'הכיתה שלי',en:'My class'}
   ];
   nav.replaceChildren(...choices.map(choice=>{
    const a=els('a');a.href=choice.href;a.dataset.nav=choice.id;

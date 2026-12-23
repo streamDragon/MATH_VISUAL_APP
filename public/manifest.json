@@ -1,60 +1,51 @@
 {
   "id": "/",
-  "name": "Vizy - Visual Mathematics",
-  "short_name": "Vizy",
-  "description": "Picture, explore and understand mathematics. Hebrew and English, grades 9-11.",
+  "name": "ויזי: רואים מתמטיקה",
+  "short_name": "ויזי",
+  "description": "ייצוגים ואינטואיציה במתמטיקה לכיתה ט׳ ולכיתה י״א, 4 יחידות.",
   "lang": "he",
   "dir": "rtl",
   "start_url": "/learn.html",
   "scope": "/",
   "display": "standalone",
   "display_override": [
-    "window-controls-overlay",
     "standalone",
     "minimal-ui"
   ],
   "orientation": "portrait",
-  "theme_color": "#11152b",
-  "background_color": "#0d1125",
+  "theme_color": "#f8fbfe",
+  "background_color": "#f8fbfe",
   "categories": [
-    "education",
-    "productivity"
+    "education"
   ],
   "screenshots": [
     {
-      "src": "/screenshots/vizy-desktop-home.png",
-      "sizes": "1440x1000",
-      "type": "image/png",
-      "form_factor": "wide",
-      "label": "Vizy challenges"
-    },
-    {
-      "src": "/screenshots/vizy-mobile-home.png",
-      "sizes": "390x664",
+      "src": "/screenshots/vizy-1.png",
+      "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Vizy mobile challenges"
+      "label": "בית"
     },
     {
-      "src": "/screenshots/vizy-mobile-lesson.png",
-      "sizes": "390x664",
+      "src": "/screenshots/vizy-2.png",
+      "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Explore a visual model"
+      "label": "שיעור"
     },
     {
-      "src": "/screenshots/vizy-mobile-race.png",
-      "sizes": "390x664",
+      "src": "/screenshots/vizy-3.png",
+      "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Avatar mountain trail"
+      "label": "גוררים ומגלים"
     },
     {
-      "src": "/screenshots/vizy-mobile-win.png",
-      "sizes": "390x664",
+      "src": "/screenshots/vizy-4.png",
+      "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Mastery and transfer"
+      "label": "שאלה מהספר"
     }
   ],
   "icons": [
@@ -105,20 +96,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
-  ],
-  "shortcuts": [
-    {
-      "name": "Challenges",
-      "url": "/learn.html#home"
-    },
-    {
-      "name": "My trail",
-      "url": "/learn.html#race"
-    },
-    {
-      "name": "Request a question",
-      "url": "/learn.html#requests"
     }
   ],
   "related_applications": [],

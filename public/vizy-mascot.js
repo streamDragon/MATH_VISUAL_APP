@@ -3,6 +3,7 @@
  'use strict';
  function render(element,mood='idle'){
   if(!element)return;
+  if(root.Vizy){element.classList.add('vizy-mascot');element.setAttribute('role','img');element.setAttribute('aria-label','Vizy');element.dataset.mood=mood;new root.Vizy(element).mood({idle:'smile',curious:'think'}[mood]||mood);return;}
   const m=['idle','think','happy','curious'].includes(mood)?mood:'idle';
   const eyes=m==='think'?[36,40]:m==='curious'?[40,42]:[42,42];
   const shut=m==='happy';

@@ -120,6 +120,8 @@ await replaceInFile(path.join(distDir, 'index.html'), [
   ['src="capacitor.js"', `src="capacitor.js?v=${buildId}"`]
 ]);
 
+await replaceInFile(path.join(distDir, 'service-worker.js'), [['__BUILD_ID__', buildId]]);
+
 const versionFile = path.join(distDir, 'version.json');
 try {
   await fs.access(versionFile);
