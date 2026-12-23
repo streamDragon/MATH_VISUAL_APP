@@ -2,5 +2,6 @@
   "appId": "com.nlpis.mathvisualapp",
   "appName": "ויזי",
   "webDir": "dist-app",
-  "backgroundColor": "#f8fbfe"
+  "backgroundColor": "#f8fbfe",
+  "plugins": { "SystemBars": { "insetsHandling": "css", "style": "LIGHT" } }
 }
