@@ -171,7 +171,7 @@
     const save = async open => { try { await net.call('classOpen', { ...c, open }); } catch (x) { toast(net.message(x)); manage(code); } };
     $('#allo').onclick = e => { const on = e.currentTarget.getAttribute('aria-checked') !== 'true'; e.currentTarget.setAttribute('aria-checked', on); $('#ol').hidden = on; if (!on) $$('[data-o]').forEach(b => b.setAttribute('aria-checked', false)); save(on ? null : []); };
     $$('[data-o]').forEach(b => b.onclick = () => { b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true'); save($$('[data-o]').filter(x => x.getAttribute('aria-checked') === 'true').map(x => x.dataset.o)); });
-    $$('[data-rm]').forEach(b => b.onclick = async () => { try { await net.call('classRemove', { ...c, student: b.dataset.rm }); manage(code); } catch (x) { toast(net.message(x)); } });
+    $$('[data-rm]').forEach(b => twice(b, 'הקישו שוב להסרה', async () => { try { await net.call('classRemove', { ...c, student: b.dataset.rm }); manage(code); } catch (x) { toast(net.message(x)); } }));
     twice($('#del'), 'הקישו שוב למחיקה סופית', async () => { try { await net.call('classDelete', c); store.set('classes', store.get('classes', []).filter(x => x.code !== code)); go('teacher'); } catch (x) { toast(net.message(x)); } });
   }
   function twice(b, t, fn) { let n = 0; const o = b.textContent; b.onclick = () => { if (n++) return fn(); b.textContent = t; setTimeout(() => { n = 0; if (b.isConnected) b.textContent = o; }, 4000); }; }
