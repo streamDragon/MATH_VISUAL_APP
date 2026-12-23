@@ -39,3 +39,8 @@ test("lessons work without a network, and wiping clears the phone", async ({ pag
   await start(page, "9"); await context.setOffline(true); await page.locator(".now").click(); await expect(page.locator(".l-q")).toBeVisible(); await context.setOffline(false);
   await page.goto("/learn.html#settings"); await page.locator("#wipe").click(); await page.locator("#wipe").click(); await expect(page.locator(".welcome")).toBeVisible();
 });
+test("the earned break game runs and returns to the lessons", async ({ page }) => {
+  const errors: string[] = []; page.on("pageerror", e => errors.push(e.message)); await start(page, "9");
+  await page.evaluate(() => dispatchEvent(new CustomEvent("vizy:progress", { detail: { type: "activity", lesson: "9-area", id: "done" } }))); await page.goto("/play.html?return=/learn.html");
+  await expect(page.locator("#distance")).not.toHaveText("0 מטר", { timeout: 15_000 }); expect(errors).toEqual([]); await page.locator("#exit-game").click(); await expect(page.locator(".now")).toBeVisible();
+});

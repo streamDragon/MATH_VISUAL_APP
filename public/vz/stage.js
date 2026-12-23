@@ -166,7 +166,7 @@
       });
       svg.addEventListener('pointermove', e => { if (on) move(e); });
       const up = () => { if (!on) return; on = null; host.classList.remove('dragging'); opts.onChange?.(p, 'end'); };
-      svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+      svg.addEventListener('pointerup', e => { if (on) move(e); up(); }); svg.addEventListener('pointercancel', up);
     }
     if (opts.spots) {
       const layerS = el('g', {}, svg);
