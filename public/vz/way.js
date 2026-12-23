@@ -2,7 +2,7 @@
  * Areas explain why a rule is true. This shows what to do with the exercise, and what a shortcut saves.
  *
  * Row: 'id|tex|colour|from ids ; ...'. No id: a sign that cannot be tapped. from: tokens of earlier rows that turn into this one.
- * w: 'mul' or 'add', the two ways of writing: a product, or a sum. den: what is under the fraction line.
+ * w: 'mul' or 'add', the two ways of writing: a product, or a sum. tag: what this row is, when it is not one of these. den: what is under the fraction line.
  * Beat, one question and one kind of move:
  *   tap: { id: 'token' }   each tap writes a token in the next row. from: 'id' also draws an arrow. order: 1, only in this order.
  *   both: [ids]            tap all of them, then `then`. cross: 1, they are struck out.
@@ -39,7 +39,7 @@
     }
     const last0 = id => all(id)[0];
     function row(r) {
-      const el = h('div', 'w-row' + (r.arcs ? ' has-arcs' : '')); if (r.w) { el.dataset.w = r.w; el.append(h('small', 'w-tag', WORLD[r.w])); el.lastChild.dir = 'rtl'; }
+      const el = h('div', 'w-row' + (r.arcs ? ' has-arcs' : '')); if (r.w) { el.dataset.w = r.w; } if (r.w || r.tag) { el.classList.add('tagged'); el.append(h('small', 'w-tag', r.tag || WORLD[r.w])); el.lastChild.dir = 'rtl'; }
       const line = h('div', 'w-line'); el.append(line); let toks = [];
       const put = (to, spec) => parse(spec).forEach(q => { const e = make(q), src = q.from.flatMap(i => last(i) || []); to.append(e); toks.push([e, src]); });
       if (r.den) { const f = h('div', 'w-frac'), u = h('div', 'w-up'), d = h('div', 'w-dn'); f.append(u, d); line.append(f); if (r.t) put(u, r.t); put(d, r.den); } else if (r.t) put(line, r.t);
@@ -59,31 +59,40 @@
     return api;
   }
 
-  const wide = o => o.some(q => q[0].replace(/[$\\]|cdot/g, '').length > 9);
+  const wide = o => o.some(q => q[0].replace(/[$\\{}]|[dt]?frac|cdot|circ/g, '').length > 9);
   function play(area, st, on) {
     const wrap = h('div', 'way'); area.append(wrap);
     let pic = null, k = 0; if (st.pic) { const c = h('div', 'w-pic'); wrap.append(c); pic = on.stage(c, st.pic); }
+    /* what gives way on a small phone, in this order: air in the rows, the picture, the oldest rows */
+    const room = () => {
+      const c = wrap.querySelector('.w-pic'), R = [...b.rows.children], over = () => b.box.offsetTop + b.box.offsetHeight > wrap.offsetTop + wrap.clientHeight + 1;
+      b.box.classList.remove('tight'); R.forEach(e => { e.hidden = false; }); if (c) c.hidden = false; b.fit();
+      if (over() || (c && c.clientHeight < 90)) { b.box.classList.add('tight'); b.fit(); }
+      if (c && c.clientHeight < (st.pic.min || 74)) c.hidden = true;
+      for (let n = 0; n < R.length - 2 && over(); n++) R[n].hidden = true;
+      b.fit();
+    };
     const b = board(wrap), tray = h('div', 'w-tray'); area.append(tray); let i = -1, live = true;
     b.row(st.start);
     const tick = () => { k++; if (pic) { pic.p.k = k; pic.render(); } };
-    const then = t => { if (!t) return; if (t.set) b.set(t.set); if (t.row) b.row({ t: t.row, w: t.w, den: t.den, arcs: t.arcs }); };
+    const then = t => { if (!t) return; if (t.set) b.set(t.set); if (t.row) b.row({ ...t, t: t.row }); };
     const upTo = () => { wrap.querySelectorAll('.hot,.src,.sel').forEach(e => { e.classList.remove('hot', 'src', 'sel'); e.onclick = e.onkeydown = null; e.removeAttribute('role'); e.removeAttribute('tabindex'); }); tray.replaceChildren(); };
     const pass = q => { then(q.then); tick(); upTo(); i++; setTimeout(show, quickly ? 0 : q.pause || 380); if (quickly) return; if (i < st.beats.length) on.good(q.say); };
     let quickly = false;
-    function end() { if (st.long) { const L = h('div', 'w-long'); L.append(h('b', '', st.long.t)); st.long.rows.forEach(r => L.append(h('div', 'w-lr', /[א-ת]/.test(r) ? fmt(r) : tex(r)))); area.append(L); } live = false; b.fit(); on.done(); }
+    function end() { if (st.long) { const L = h('div', 'w-long'); L.append(h('b', '', st.long.t)); st.long.rows.forEach(r => L.append(h('div', 'w-lr', /[א-ת]/.test(r) ? fmt(r) : tex(r)))); area.append(L); } live = false; b.fit(); on.done(); requestAnimationFrame(() => { room(); requestAnimationFrame(room); }); }
     function hot(ids, fn, q) { const scope = q.from ? b.last0(q.from).closest('.w-row') : b.rows.lastElementChild; scope.querySelectorAll('.w-t[data-id]').forEach(e => { const go = () => { if (live) fn(e.dataset.id, e); }; e.classList.add('hot'); e.tabIndex = 0; e.setAttribute('role', 'button'); e.onclick = go; e.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } }; }); }
     function show() {
       if (!live) return; if (i >= st.beats.length) return end();
       const q = st.beats[i]; on.ask(q, i, st.beats.length);
-      if (q.pick) { const g = h('div', 'opts' + (wide(q.pick) ? ' long' : '')); g.dataset.n = q.pick.length; on.shuffle(q.pick).forEach(o => { const e = h('button', 'opt', fmt(o[0])); if (o[1]) e.dataset.ok = 1; e.onclick = () => { if (!live || e.disabled) return; if (o[1]) pass(q); else { e.classList.add('bad'); e.disabled = true; on.bad(o[2]); } }; g.append(e); }); tray.append(g); return; }
+      if (q.pick) { const g = h('div', 'opts' + (wide(q.pick) ? ' long' : '')); g.dataset.n = q.pick.length; on.shuffle(q.pick).forEach(o => { const e = h('button', 'opt', fmt(o[0])); if (o[1]) e.dataset.ok = 1; e.onclick = () => { if (!live || e.disabled) return; if (o[1]) pass(q); else { e.classList.add('bad'); e.disabled = true; on.bad(o[2]); } }; g.append(e); }); tray.append(g); if ([...g.children].some(e => e.scrollWidth > e.clientWidth + 1 || e.offsetHeight > 84)) g.classList.add('long'); room(); return; }
       if (q.tap) {
         const left = Object.keys(q.tap); if (q.from) b.last0(q.from).classList.add('src');
         hot(left, (id, e) => { const at = left.indexOf(id); if (e.classList.contains('used')) return; if (at < 0 || (q.order && at > 0)) return on.bad(q.f?.[id] || q.miss); left.splice(at, 1); on.snap(); if (q.from) { const col = parse(q.tap[id])[0].col; b.arc(q.from, id, col, !q.under); } else e.classList.add('used'); b.write(q.tap[id], e, q.w); tick(); if (!left.length) { k--; wrap.querySelectorAll('.used').forEach(z => z.classList.remove('used')); pass(q); } }, q); return;
       }
       const left = q.both.slice(); hot(left, (id, e) => { const at = left.indexOf(id); if (e.classList.contains('sel')) return; if (at < 0) return on.bad(q.f?.[id] || q.miss); left.splice(at, 1); e.classList.add('sel'); on.snap(); if (!left.length) { if (q.cross) q.both.forEach(z => b.last(z).classList.add('crossed')); live = false; setTimeout(() => { live = true; pass(q); }, quickly ? 0 : 450); } }, q);
     }
-    i = 0; show();
-    return { destroy: () => { live = false; b.destroy(); }, async auto() { quickly = true; b.quick = true; for (let n = 0; live && n < 60; n++) { const o = tray.querySelector('[data-ok]'), q = st.beats[i]; if (o) o.click(); else if (q?.tap) for (const id of Object.keys(q.tap)) [...wrap.querySelectorAll('.hot')].find(e => e.dataset.id === id).click(); else if (q?.both) for (const id of q.both) [...wrap.querySelectorAll('.hot')].find(e => e.dataset.id === id)?.click(); await new Promise(r => setTimeout(r, 8)); } } };
+    i = 0; show(); requestAnimationFrame(room);
+    return { destroy: () => { live = false; b.destroy(); }, async auto(look) { quickly = true; b.quick = true; for (let n = 0; live && n < 60; n++) { const o = tray.querySelector('[data-ok]'), q = st.beats[i]; if (look) { await new Promise(r => setTimeout(r, 40)); look(i); } if (o) o.click(); else if (q?.tap) for (const id of Object.keys(q.tap)) [...wrap.querySelectorAll('.hot')].find(e => e.dataset.id === id).click(); else if (q?.both) for (const id of q.both) [...wrap.querySelectorAll('.hot')].find(e => e.dataset.id === id)?.click(); await new Promise(r => setTimeout(r, 8)); } } };
   }
   /* a finished board, for the opening and the summary */
   function mount(host, w) { host.classList.add('w-still'); const b = board(host); b.quick = true; w.rows.forEach(r => b.row(r)); (w.arcs || []).forEach(a => b.arc(...a)); b.rows.querySelector('.live')?.classList.remove('live'); return { destroy: b.destroy }; }

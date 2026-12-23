@@ -136,7 +136,7 @@
     }
     const go = () => { if (at === L.steps.length - 1) finish(); else { at++; render(); } };
     next.onclick = go; foot.append(vzHost, bubble, next); if (at || api.noIntro) render(); else intro();
-    return { solve() { done(L.steps[at]); }, auto: () => way?.auto(), destroy() { stages.forEach(m => m.destroy()); root.VzVoice.stop(); host.className = ''; host.innerHTML = ''; } };
+    return { solve() { done(L.steps[at]); }, auto: look => way?.auto(look), destroy() { stages.forEach(m => m.destroy()); root.VzVoice.stop(); host.className = ''; host.innerHTML = ''; } };
   }
   root.VzLesson = { play };
 })(window);

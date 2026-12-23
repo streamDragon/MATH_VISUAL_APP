@@ -49,7 +49,14 @@ test("every step of every lesson is valid and solvable", async ({ page }) => {
       if (b.scrollWidth > b.clientWidth + 1) out.push(at + " wide");
       host.querySelectorAll(".opt,.l-q,.given,.claim,.stage-read").forEach(e => { if (e.scrollWidth > (e as HTMLElement).clientWidth + 3) out.push(at + " text cut: " + e.className); });
       host.querySelectorAll("svg path[d*=NaN],svg line[x1=NaN]").forEach(() => out.push(at + " NaN"));
-      if (l.steps[i].k === "way") { await pl.auto(); await wait(40); if (!host.classList.contains("solved")) out.push(at + " way does not finish"); if (b.scrollHeight > b.clientHeight + 2) out.push(at + " way scrolls by " + (b.scrollHeight - b.clientHeight)); host.querySelectorAll(".w-line").forEach(e => { if (e.scrollWidth > (e.parentElement as HTMLElement).clientWidth + 1) out.push(at + " row too wide"); }); if (host.querySelector(".katex-error")) out.push(at + " way tex"); }
+      if (l.steps[i].k === "way") {
+        const boxOf = (e: Element) => e.getBoundingClientRect();
+        await pl.auto((n: number) => { const board = host.querySelector(".w-board")!, end = boxOf(board).bottom, first = host.querySelector(".w-tray .opt, .w-long");
+          if (first && end > boxOf(first).top + 1) out.push(at + "." + n + " board covers an answer");
+          host.querySelectorAll(".w-row:not([hidden])").forEach(r => r.querySelectorAll(".mfrac").forEach(f => { if (boxOf(f).bottom > boxOf(r).bottom + 3 || boxOf(f).top < boxOf(r).top - 3) out.push(at + "." + n + " fraction leaves its row"); }));
+          host.querySelectorAll(".opt").forEach(e => { if (e.scrollWidth > e.clientWidth + 3) out.push(at + "." + n + " text cut"); }); });
+        await wait(60); { const L = host.querySelector(".w-long"); if (L && boxOf(host.querySelector(".w-board")!).bottom > boxOf(L).top + 1) out.push(at + " board covers the long way"); if (boxOf(host.querySelector(".w-board")!).bottom > boxOf(b).bottom + 1) out.push(at + " board leaves the screen"); }
+        if (!host.classList.contains("solved")) out.push(at + " way does not finish"); if (b.scrollHeight > b.clientHeight + 2) out.push(at + " way scrolls by " + (b.scrollHeight - b.clientHeight)); host.querySelectorAll(".w-line").forEach(e => { if (e.scrollWidth > (e.parentElement as HTMLElement).clientWidth + 1) out.push(at + " row too wide"); }); if (host.querySelector(".katex-error")) out.push(at + " way tex"); if (l.steps[i].exam && !l.steps[i].given && !["9-diff", "9-trinom", "9-frac"].includes(l.id)) out.push(at + " exam without its question"); }
       if (l.steps[i].after && !l.steps[i].why && !l.steps[i].n) out.push(at + " picture without words");
       if (l.steps[i].after) { pl.solve(); await wait(45); const c = host.querySelector(".l-canvas") as HTMLElement; if (!c || c.clientHeight < 90) out.push(at + " answer picture too small"); if (b.scrollHeight > b.clientHeight + 2) out.push(at + " answer scrolls"); host.querySelectorAll("svg path[d*=NaN],svg line[x1=NaN]").forEach(() => out.push(at + " answer NaN")); }
       pl.destroy();

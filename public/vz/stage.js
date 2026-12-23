@@ -115,7 +115,7 @@
       if (mini || scene.axes === false) return;
       const auto = (size, unit) => { const base = unit || 1; return [1, 2, 5, 10, 20, 50].map(k => k * base).find(k => k * size >= 30) || base; };
       const range = (a, b, st) => { const L = []; for (let i = Math.ceil(a / st); i * st <= b; i++) L.push(i * st); return L; };
-      const show = scene.grid !== 0, xs = scene.ticks || (show ? range(v[0], v[1], auto(sx, scene.grid)) : []), ys = scene.ticksY || (show ? range(v[2], v[3], auto(sy, scene.gridY || scene.grid)) : []);
+      const own = t => typeof t === 'function' ? t(p) : t, show = scene.grid !== 0, xs = own(scene.ticks) || (show ? range(v[0], v[1], auto(sx, scene.grid)) : []), ys = own(scene.ticksY) || (show ? range(v[2], v[3], auto(sy, scene.gridY || scene.grid)) : []);
       const put = (x, y, k, anchor) => { const t = el('text', { x, y, 'text-anchor': anchor, class: 'st-n', direction: 'ltr' }, g); t.textContent = String(k).replace('-', '−'); };
       if (v[2] <= 0 && v[3] >= 0) for (const k of xs) if (k && X(k) > 12 && X(k) < W - 22) put(X(k), Math.min(H - 5, Y(0) + 16), k, 'middle');
       if (v[0] <= 0 && v[1] >= 0) for (const k of ys) if (k && Y(k) > 24 && Y(k) < H - 10) put(Math.max(16, X(0) - 6), Y(k) + 4, k, 'end');
