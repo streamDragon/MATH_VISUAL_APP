@@ -13,7 +13,7 @@ Live: https://math-visual-app-pi.vercel.app/ (Vercel deploys every push to `main
 | `public/vz/photos/` | CC0 photographs from Wikimedia Commons; the traced maths is in `photos.js` |
 | `api/vizy.js` | Questions to Haggai, the book bank, class mode. Setup: `docs/SERVER_SETUP.md` |
 | `public/problem-map.html` | Deeper inquiries, opened from the end of related lessons |
-| `index.html?workspace=1` | The original graph lab, web only, linked from the teacher area |
+| `index.html?workspace=1` | The original graph lab, web only. Not linked from the app: its opening screen confused people |
 | `android/`, `scripts/pack-app.mjs` | Android app. Only files the app uses are packed (`dist-app/`) |
 | `store/` | Google Play texts, form answers and images |
 
@@ -35,3 +35,5 @@ Release: `npm run cap:sync`, then `gradlew bundleRelease` in `android/` with JDK
 ## Adding a lesson
 
 Copy a lesson in `grade9.js` or `grade11.js`. A step is `pick`, `do`, `words`, `match`, `verdict` or `tap`. Wrong-answer feedback asks or points; it never states the answer. Run `npx playwright test tests/vizy-lessons.spec.ts`: it checks that every goal can be reached, every formula renders and every step fits a 360 by 640 screen.
+
+In a lesson, `after` is the picture that appears once the answer is right and `why` is what Vizy says about it. A step without a picture in the question should have both.

@@ -25,7 +25,7 @@ test("every step of every lesson is valid and solvable", async ({ page }) => {
       if (!l.card?.w || !l.card?.a || !l.card?.s || !l.s || !l.hook) out.push(l.id + " card");
       const texts: string[] = [l.hook, l.t, l.card.w, l.card.a];
       for (const [i, st] of l.steps.entries()) {
-        const at = l.id + "#" + (i + 1); texts.push(st.q ?? "", st.given || "", st.n || "", st.done || "", st.hint || "");
+        const at = l.id + "#" + (i + 1); texts.push(st.q ?? "", st.given || "", st.n || "", st.done || "", st.hint || "", st.why || "");
         if (st.k === "pick") { if (st.o.filter((o: any) => o[1]).length !== 1) out.push(at + " needs one answer"); for (const o of st.o) { if (!o[1] && !o[2]) out.push(at + " no feedback"); texts.push(typeof o[0] === "string" ? o[0] : "", o[2] || ""); } }
         else if (st.k === "do") { const r = solvable(st); if (r) out.push(at + " " + r); }
         else if (st.k === "tap") { if (!st.spots.some((s: any) => s.ok)) out.push(at + " no spot"); }
@@ -40,12 +40,14 @@ test("every step of every lesson is valid and solvable", async ({ page }) => {
     const box = document.createElement("div"); box.style.cssText = "position:fixed;inset:0;background:#fff;z-index:99"; document.body.append(box);
     for (const l of lessons) for (let i = 0; i < l.steps.length; i++) {
       const host = document.createElement("div"); box.replaceChildren(host);
-      const pl = w.VzLesson.play(host, l, { resume: i, step() { }, finish() { }, exit() { }, open() { } }); await wait(45);
+      const pl = w.VzLesson.play(host, l, { resume: i, noIntro: true, step() { }, finish() { }, exit() { }, open() { } }); await wait(45);
       const b = host.querySelector(".l-body") as HTMLElement, at = l.id + "#" + (i + 1);
       if (b.scrollHeight > b.clientHeight + 2) out.push(at + " scrolls by " + (b.scrollHeight - b.clientHeight));
       if (b.scrollWidth > b.clientWidth + 1) out.push(at + " wide");
       host.querySelectorAll(".opt,.l-q,.given,.claim,.stage-read").forEach(e => { if (e.scrollWidth > (e as HTMLElement).clientWidth + 3) out.push(at + " text cut: " + e.className); });
       host.querySelectorAll("svg path[d*=NaN],svg line[x1=NaN]").forEach(() => out.push(at + " NaN"));
+      if (l.steps[i].after && !l.steps[i].why && !l.steps[i].n) out.push(at + " picture without words");
+      if (l.steps[i].after) { pl.solve(); await wait(45); const c = host.querySelector(".l-canvas") as HTMLElement; if (!c || c.clientHeight < 90) out.push(at + " answer picture too small"); if (b.scrollHeight > b.clientHeight + 2) out.push(at + " answer scrolls"); host.querySelectorAll("svg path[d*=NaN],svg line[x1=NaN]").forEach(() => out.push(at + " answer NaN")); }
       pl.destroy();
     }
     box.remove(); return out;

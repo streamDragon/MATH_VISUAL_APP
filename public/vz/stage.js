@@ -109,14 +109,18 @@
       const he = s => /[\u0590-\u05ff]/.test(s);
       if (v[2] <= 0 && v[3] >= 0) { const t = el('text', { x: W - 8, y: Y(0) - 10, fill: '#5b6d86', 'font-size': 14, 'text-anchor': he(nx[0]) ? 'start' : 'end', direction: he(nx[0]) ? 'rtl' : 'ltr', class: he(nx[0]) ? 'st-he' : 'st-m' }, g); t.textContent = nx[0]; }
       if (v[0] <= 0 && v[1] >= 0) { const t = el('text', { x: X(0) + 8, y: 14, fill: '#5b6d86', 'font-size': 14, 'text-anchor': he(nx[1]) ? 'end' : 'start', direction: he(nx[1]) ? 'rtl' : 'ltr', class: he(nx[1]) ? 'st-he' : 'st-m' }, g); t.textContent = nx[1]; }
-      if (scene.ticks) for (const k of scene.ticks) {
-        if (k !== 0 && k > v[0] && k < v[1]) { const t = el('text', { x: X(k), y: Y(0) + 13, fill: '#5b6d86', 'font-size': 11, 'text-anchor': 'middle', class: 'st-n', direction: 'ltr' }, g); t.textContent = String(k).replace('-', '−'); }
-      }
-      if (scene.ticksY) for (const k of scene.ticksY) {
-        if (k !== 0 && k > v[2] && k < v[3]) { const t = el('text', { x: X(0) - 6, y: Y(k) + 4, fill: '#5b6d86', 'font-size': 11, 'text-anchor': 'end', class: 'st-n', direction: 'ltr' }, g); t.textContent = String(k).replace('-', '−'); }
-      }
     }
-    const base = el('g', {}, svg), layer = el('g', {}, svg), handles = el('g', {}, svg);
+    /* numbers on the axes, above the curves so that a line never hides them */
+    function numbers(g) {
+      if (mini || scene.axes === false) return;
+      const auto = (size, unit) => { const base = unit || 1; return [1, 2, 5, 10, 20, 50].map(k => k * base).find(k => k * size >= 30) || base; };
+      const range = (a, b, st) => { const L = []; for (let i = Math.ceil(a / st); i * st <= b; i++) L.push(i * st); return L; };
+      const show = scene.grid !== 0, xs = scene.ticks || (show ? range(v[0], v[1], auto(sx, scene.grid)) : []), ys = scene.ticksY || (show ? range(v[2], v[3], auto(sy, scene.gridY || scene.grid)) : []);
+      const put = (x, y, k, anchor) => { const t = el('text', { x, y, 'text-anchor': anchor, class: 'st-n', direction: 'ltr' }, g); t.textContent = String(k).replace('-', '−'); };
+      if (v[2] <= 0 && v[3] >= 0) for (const k of xs) if (k && X(k) > 12 && X(k) < W - 22) put(X(k), Math.min(H - 5, Y(0) + 16), k, 'middle');
+      if (v[0] <= 0 && v[1] >= 0) for (const k of ys) if (k && Y(k) > 24 && Y(k) < H - 10) put(Math.max(16, X(0) - 6), Y(k) + 4, k, 'end');
+    }
+    const base = el('g', {}, svg), layer = el('g', {}, svg), nums = el('g', {}, svg), handles = el('g', {}, svg);
     let photoReady = false;
     function render() {
       layer.replaceChildren();
@@ -130,7 +134,7 @@
       if (readout) readout.innerHTML = root.VzText ? root.VzText.fmt(scene.read(p)) : scene.read(p);
     }
     function full() {
-      measure(); base.replaceChildren();
+      measure(); base.replaceChildren(); nums.replaceChildren(); numbers(nums);
       if (scene.photo && !photoReady) { el('image', { href: scene.photo, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMid slice' }, base); }
       else if (scene.photo) el('image', { href: scene.photo, x: 0, y: 0, width: W, height: H, preserveAspectRatio: 'xMidYMid slice' }, base);
       if (!scene.photo) axes(base);
