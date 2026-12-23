@@ -32,6 +32,9 @@ test("every step of every lesson is valid and solvable", async ({ page }) => {
         else if (st.k === "words") { if (!st.w.some((x: any) => x[1] === (st.target || "g"))) out.push(at + " no phrase"); st.w.forEach((x: any) => texts.push(x[0], x[2] || "")); }
         else if (st.k === "match") { if (st.p.length < 2) out.push(at + " pairs"); st.p.flat().forEach((x: any) => texts.push(typeof x === "string" ? x : "")); }
         else if (st.k === "verdict") st.c.forEach((c: any) => { if (!["must", "maybe", "no"].includes(c[1])) out.push(at + " verdict"); texts.push(c[0], c[2]); });
+        else if (st.k === "way") { const walk = (x: any) => { if (typeof x === "string") return; for (const v of Object.values(x || {})) walk(v); }; walk(st);
+          texts.push(...(st.beats.flatMap((b: any) => [b.q, b.tip || "", b.say || "", b.miss || "", ...Object.values(b.f || {}), ...(b.pick || []).flatMap((o: any) => [o[0], o[2] || ""])]) as string[]));
+          for (const [j, b] of st.beats.entries()) { if (b.pick && b.pick.filter((o: any) => o[1]).length !== 1) out.push(at + "." + j + " needs one answer"); if (b.pick?.some((o: any) => !o[1] && !o[2])) out.push(at + "." + j + " no feedback"); if (!b.pick && !b.tap && !b.both) out.push(at + "." + j + " nothing to do"); } }
         else out.push(at + " kind");
       }
       for (const t of texts) { if (typeof t !== "string") { out.push(l.id + " missing text"); continue; } if (t.split("$").length % 2 === 0) out.push(l.id + " unbalanced $: " + t); if (w.VzText.fmt(t).includes("katex-error")) out.push(l.id + " tex: " + t); }
@@ -46,6 +49,7 @@ test("every step of every lesson is valid and solvable", async ({ page }) => {
       if (b.scrollWidth > b.clientWidth + 1) out.push(at + " wide");
       host.querySelectorAll(".opt,.l-q,.given,.claim,.stage-read").forEach(e => { if (e.scrollWidth > (e as HTMLElement).clientWidth + 3) out.push(at + " text cut: " + e.className); });
       host.querySelectorAll("svg path[d*=NaN],svg line[x1=NaN]").forEach(() => out.push(at + " NaN"));
+      if (l.steps[i].k === "way") { await pl.auto(); await wait(40); if (!host.classList.contains("solved")) out.push(at + " way does not finish"); if (b.scrollHeight > b.clientHeight + 2) out.push(at + " way scrolls by " + (b.scrollHeight - b.clientHeight)); host.querySelectorAll(".w-line").forEach(e => { if (e.scrollWidth > (e.parentElement as HTMLElement).clientWidth + 1) out.push(at + " row too wide"); }); if (host.querySelector(".katex-error")) out.push(at + " way tex"); }
       if (l.steps[i].after && !l.steps[i].why && !l.steps[i].n) out.push(at + " picture without words");
       if (l.steps[i].after) { pl.solve(); await wait(45); const c = host.querySelector(".l-canvas") as HTMLElement; if (!c || c.clientHeight < 90) out.push(at + " answer picture too small"); if (b.scrollHeight > b.clientHeight + 2) out.push(at + " answer scrolls"); host.querySelectorAll("svg path[d*=NaN],svg line[x1=NaN]").forEach(() => out.push(at + " answer NaN")); }
       pl.destroy();

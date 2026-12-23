@@ -1,6 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
 const start = async (page: Page, grade: "9" | "11", hash = "") => { await page.goto("/learn.html"); await page.locator(`[data-g="${grade}"]`).click(); await expect(page.locator(".now")).toBeVisible(); if (hash) await page.goto("/learn.html" + hash); };
 
+/* the student draws the four arrows of (x+2)(x+4) and joins the two middle terms */
+const expand = async (page: Page) => { for (const [n, ids] of [[0, ["c", "d"]], [0, ["c", "d"]], [1, ["q", "r"]]] as const) { for (const id of ids) await page.locator(".w-row").nth(n).locator(`.w-t.hot[data-id="${id}"]`).click(); await page.waitForTimeout(500); } await expect(page.locator(".solved")).toBeVisible(); };
 const openLesson = async (page: Page, q = ".now") => { await page.locator(q).click(); const b = page.getByRole("button", { name: "מתחילים", exact: true }); await expect(page.locator(".l-body")).toBeVisible(); if (await b.isVisible()) await b.click(); };
 test("first visit: choose a grade, land on one next lesson", async ({ page }) => {
   await start(page, "11"); await expect(page.locator(".now strong")).toContainText("נגזרת"); await expect(page.locator(".row")).toHaveCount(19);
@@ -9,9 +11,9 @@ test("first visit: choose a grade, land on one next lesson", async ({ page }) =>
 });
 test("a wrong answer explains, a right one continues, and the place is kept", async ({ page }) => {
   await start(page, "9"); await openLesson(page);
-  await page.getByRole("button", { name: "בחלק הכחול" }).click(); await expect(page.locator(".l-say")).toContainText("לפני ההרחבה"); await expect(page.locator(".l-foot .btn")).toBeHidden();
-  await page.getByRole("button", { name: "בחלק הכתום" }).click(); await page.getByRole("button", { name: "ממשיכים" }).click(); await expect(page.locator(".l-q")).toContainText("מה השטח");
-  await page.getByRole("button", { name: "יציאה מהשיעור" }).click(); await expect(page.locator(".now")).toContainText("להמשיך"); await openLesson(page); await expect(page.locator(".l-q")).toContainText("מה השטח");
+  await page.locator('.w-t.hot[data-id="b"]').click(); await expect(page.locator(".l-say")).toContainText("בסוגריים השניים"); await expect(page.locator(".l-foot .btn")).toBeHidden();
+  await expand(page); await page.getByRole("button", { name: "ממשיכים" }).click(); await expect(page.locator(".l-q")).toContainText("איזה מלבן");
+  await page.getByRole("button", { name: "יציאה מהשיעור" }).click(); await expect(page.locator(".now")).toContainText("להמשיך"); await openLesson(page); await expect(page.locator(".l-q")).toContainText("איזה מלבן");
 });
 test("dragging with a finger solves a hands-on step", async ({ page }) => {
   await start(page, "9"); await page.evaluate(() => localStorage.setItem("vizy2_done", JSON.stringify({ "9-shift": { s: 1, n: 6 } }))); await page.goto("/learn.html#lesson/9-shift"); await page.reload();
@@ -42,7 +44,7 @@ test("class mode: code, locked lessons, progress to the teacher", async ({ page,
   const t = await (await browser.newContext()).newPage(); await start(t, "9", "#teacher"); await t.locator('#nc [name="name"]').fill("ט׳ 2"); await t.getByRole("button", { name: "יצירת קוד" }).click();
   const code = (await t.locator(".codebox>b").textContent())!; await t.locator("#allo").click(); await t.locator('[data-o="9-area"]').click(); await expect(t.locator('[data-o="9-area"]')).toHaveAttribute("aria-checked", "true");
   await start(page, "9", "#class"); await page.locator('[name="code"]').fill(code); await page.locator('[name="nick"]').fill("נועה"); await page.getByRole("button", { name: "הצטרפות" }).click(); await expect(page.locator("h1")).toHaveText("ט׳ 2"); await expect(page.locator(".row")).toHaveCount(1);
-  await page.goto("/learn.html#"); await expect(page.locator(".row.locked")).toHaveCount(19); await openLesson(page, '[data-l="9-area"]'); await page.getByRole("button", { name: "בחלק הכתום" }).click(); await page.getByRole("button", { name: "יציאה מהשיעור" }).click();
+  await page.goto("/learn.html#"); await expect(page.locator(".row.locked")).toHaveCount(19); await openLesson(page, '[data-l="9-area"]'); await expand(page); await page.getByRole("button", { name: "יציאה מהשיעור" }).click();
   await page.waitForTimeout(500); await t.reload(); await t.locator(".stu summary").click(); await expect(t.locator(".stu")).toContainText("באמצע"); await expect(t.locator(".stu")).toContainText("נועה");
 });
 test("lessons work without a network, and wiping clears the phone", async ({ page, context }) => {

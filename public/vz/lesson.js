@@ -24,7 +24,7 @@
     const vzHost = h('div', 'l-vizy'), bubble = h('div', 'l-say'), next = h('button', 'btn', 'ממשיכים');
     bubble.setAttribute('role', 'status'); bubble.setAttribute('aria-live', 'polite');
     vz = new root.Vizy(vzHost);
-    const say = st => root.VzVoice.say((st.given ? st.given + '. ' : '') + st.q, vz);
+    const say = st => root.VzVoice.say((st.given ? st.given + '. ' : '') + (st._q || st.q), vz);
     const tell = (t, mood, ms) => { bubble.innerHTML = fmt(t); vz.mood(mood || 'smile', ms); };
 
     function done(st, text) {
@@ -45,7 +45,17 @@
       opts.sliderHost = sl; const m = S.mount(canvas, scene, opts); stages.push(m); return m;
     }
 
+    let way = null;
     const KIND = {
+      way(st, area) {
+        let said = '';
+        way = root.VzWay.play(area, st, {
+          stage: (box, scene) => stage(box, scene, { frozen: 1 }), shuffle, snap: () => root.VzSound.fx('snap'), good: t => { root.VzSound.fx('snap'); said = t; if (t) tell(t, 'happy'); },
+          bad: f => wrong(f || 'עוד לא. קראו שוב את השאלה שלמעלה.', st),
+          ask: (q, i, n) => { st._q = q.q; body.querySelector('.l-q').innerHTML = fmt(q.q); if (i) { root.VzVoice.stop(); say(st); } if (q.tip) tell(q.tip, 'smile'); else if (!said) tell(q.pick ? 'בחרו תשובה.' : 'הקישו על האיברים בתוך התרגיל.', 'smile'); said = ''; },
+          done: () => { if (!st._miss) firstTry++; done(st, st.done); }
+        }); stages.push(way);
+      },
       pick(st, area) {
         if (st.s) stage(area, st.s);
         const pics = st.o.some(o => o[0].s), long = st.o.some(o => typeof o[0] === 'string' && o[0].replace(/\$[^$]*\$/g, 'xxxxxx').length > 13);
@@ -94,19 +104,19 @@
     function intro() {
       host.dataset.kind = 'intro'; body.className = 'l-body intro'; count.textContent = ''; spk.hidden = true;
       const pic = h('div', 't-pic'); body.replaceChildren(h('h1', 'end-t', fmt(L.t)), h('p', 'in-l', 'מה המטרה?'), h('p', 'in-g', fmt(L.hook)), pic, h('p', 'sub', `${L.steps.length} שאלות קצרות, בערך חמש דקות.`));
-      requestAnimationFrame(() => stages.push(S.mount(pic, { ...L.s, drag: null, read: null }, { frozen: 1 })));
+      requestAnimationFrame(() => stages.push(L.show ? root.VzWay.mount(pic, L.show) : S.mount(pic, { ...L.s, drag: null, read: null }, { frozen: 1 })));
       tell('טעיתם? זה בסדר. אני אתן רמז ותנסו שוב.', 'smile'); vz.walk(true); setTimeout(() => vz.walk(false), 1100);
       next.hidden = false; next.textContent = 'מתחילים'; next.onclick = () => { spk.hidden = false; next.onclick = go; render(); };
     }
     function render() {
-      stages.forEach(m => m.destroy()); stages = []; root.VzVoice.stop();
-      const st = L.steps[at]; st._miss = 0; st.q ||= 'מה אפשר לומר על הטענה הזאת?'; host.classList.remove('solved', 'shown'); next.hidden = true; host.dataset.kind = st.k;
+      stages.forEach(m => m.destroy()); stages = []; way = null; root.VzVoice.stop();
+      const st = L.steps[at]; st._miss = 0; st._q = ''; if (st.k === 'way') st.q = st.beats[0].q; st.q ||= 'מה אפשר לומר על הטענה הזאת?'; host.classList.remove('solved', 'shown'); next.hidden = true; host.dataset.kind = st.k;
       [...bar.children].forEach((b, i) => b.className = i < at ? 'on' : i === at ? 'now' : ''); bar.setAttribute('aria-valuenow', at);
       body.replaceChildren(); body.className = 'l-body';
       if (st.given) body.append(h('div', 'given' + (st.exam ? ' exam' : ''), fmt(st.given)));
       const q = h('h1', 'l-q', fmt(st.q)); body.append(q);
       const area = h('div', 'l-area'); body.append(area); KIND[st.k](st, area);
-      tell(st.exam && st.k !== 'words' ? 'שאלה כמו במבחן. לא צריך לפתור עד הסוף, רק לענות על מה ששאלתי.' : { do: Object.values(st.s?.params || {}).some(d => !d.hidden) ? (Object.keys(st.s.params).length > 1 ? 'הזיזו את הפסים שמתחת לציור.' : st.s.drag ? 'גררו את הנקודה, והזיזו גם את הפס.' : 'הזיזו את הפס שמתחת לציור.') : 'גררו באצבע את הנקודה שבציור.', tap: 'הקישו על המקום הנכון בציור.', match: 'הקישו על שני דברים שמתאימים זה לזה.', words: 'הקישו על המילים המתאימות בתוך השאלה.', verdict: 'האם הטענה חייבת להיות נכונה, אולי נכונה או לא יכולה להיות נכונה?' }[st.k] || 'הסתכלו בציור ובחרו תשובה.'.replace('הסתכלו בציור ובחרו', st.s ? 'הסתכלו בציור ובחרו' : 'בחרו'), 'smile');
+      if (st.k !== 'way') tell(st.exam && st.k !== 'words' ? 'שאלה כמו במבחן. לא צריך לפתור עד הסוף, רק לענות על מה ששאלתי.' : { do: Object.values(st.s?.params || {}).some(d => !d.hidden) ? (Object.keys(st.s.params).length > 1 ? 'הזיזו את הפסים שמתחת לציור.' : st.s.drag ? 'גררו את הנקודה, והזיזו גם את הפס.' : 'הזיזו את הפס שמתחת לציור.') : 'גררו באצבע את הנקודה שבציור.', tap: 'הקישו על המקום הנכון בציור.', match: 'הקישו על שני דברים שמתאימים זה לזה.', words: 'הקישו על המילים המתאימות בתוך השאלה.', verdict: 'האם הטענה חייבת להיות נכונה, אולי נכונה או לא יכולה להיות נכונה?' }[st.k] || 'הסתכלו בציור ובחרו תשובה.'.replace('הסתכלו בציור ובחרו', st.s ? 'הסתכלו בציור ובחרו' : 'בחרו'), 'smile');
       next.textContent = at === L.steps.length - 1 ? 'לסיכום' : 'ממשיכים'; count.textContent = `שאלה ${at + 1} מתוך ${L.steps.length}`;
       say(st); body.scrollTop = 0;
     }
@@ -116,7 +126,7 @@
       body.append(h('h1', 'end-t', 'סיימתם את השיעור'), h('p', 'end-s', fmt(L.t)), h('p', 'sub', 'זה הרעיון של השיעור במילים, בציור ובנוסחה:'));
       const card = h('section', 'triad'); card.setAttribute('aria-label', 'אותו רעיון בשלוש דרכים');
       const pic = h('div', 't-pic'); card.append(h('p', 't-words', fmt(L.card.w)), pic, h('p', 't-alg', fmt(L.card.a))); body.append(card);
-      requestAnimationFrame(() => stages.push(S.mount(pic, { ...L.card.s, drag: null, read: null }, { frozen: 1 })));
+      requestAnimationFrame(() => stages.push(L.card.way ? root.VzWay.mount(pic, L.card.way) : S.mount(pic, { ...L.card.s, drag: null, read: null }, { frozen: 1 })));
       if (trail.length) { const u = h('ul', 'trail'); trail.forEach(t => u.append(h('li', '', fmt(t)))); body.append(h('h2', '', 'כדאי לזכור'), u); }
       const secs = api.finish(firstTry);
       if (secs > 0) { const a = h('a', 'link', 'הפסקה קצרה: משחק גלישה על גרף'); a.href = 'play.html?return=/learn.html'; body.append(a); }
@@ -126,7 +136,7 @@
     }
     const go = () => { if (at === L.steps.length - 1) finish(); else { at++; render(); } };
     next.onclick = go; foot.append(vzHost, bubble, next); if (at || api.noIntro) render(); else intro();
-    return { solve() { done(L.steps[at]); }, destroy() { stages.forEach(m => m.destroy()); root.VzVoice.stop(); host.className = ''; host.innerHTML = ''; } };
+    return { solve() { done(L.steps[at]); }, auto: () => way?.auto(), destroy() { stages.forEach(m => m.destroy()); root.VzVoice.stop(); host.className = ''; host.innerHTML = ''; } };
   }
   root.VzLesson = { play };
 })(window);
