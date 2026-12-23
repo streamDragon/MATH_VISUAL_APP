@@ -334,3 +334,8 @@ body.iq-entry-visible{overflow:hidden!important}
 .iq-conclusion h3,.iq-conclusion p{margin:0;line-height:1.5}
 .iq-conclusion p{font-size:.9rem}
 
+
+/* Android draws under the status and navigation bars; Capacitor reports their size here. */
+.iq-entry-overlay{border-top:var(--safe-area-inset-top,0px) solid transparent;border-bottom:var(--safe-area-inset-bottom,0px) solid transparent;background-clip:border-box}
+body.vizy-consolidated{padding-top:var(--safe-area-inset-top,0px)}
+#vizy-unified-nav{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}

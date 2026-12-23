@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..'), from = path.join(root, 'dist'), to = path.join(root, 'dist-app');
-const seen = new Set(), queue = ['learn.html', 'problem-map.html', 'play.html', 'privacy.html', 'version.json', 'vz/music.mp3'];
+const seen = new Set(), queue = ['learn.html', 'problem-map.html', 'play.html', 'privacy.html', 'version.json', 'vz/music.mp3', 'vz/face.png'];
 fs.rmSync(to, { recursive: true, force: true });
 while (queue.length) {
   const f = queue.pop(); if (seen.has(f)) continue; const src = path.join(from, f); if (!src.startsWith(from) || !fs.existsSync(src) || !fs.statSync(src).isFile()) continue;
